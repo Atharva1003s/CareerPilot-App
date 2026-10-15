@@ -37,9 +37,13 @@ data/*.txt
 *.swo
 *~
 .DS_Store
-Thumbs.db
-
 # Logs & Temporary Files
 *.log
 *.tmp
 .pytest_cache/
+
+# Jupyter Notebooks & Checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+*.ipynb
+
