@@ -1,0 +1,45 @@
+# Environments & Dependencies
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Local Configuration & Secrets (CRITICAL)
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Vector Database & Persistence
+data/vector_store/
+chroma_db/
+.chroma/
+*.sqlite3
+
+# Uploaded Personal Data (keeps data directory structure without exposing personal resumes)
+data/*.pdf
+data/*.txt
+!data/.gitkeep
+
+# IDE & Editor Settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Logs & Temporary Files
+*.log
+*.tmp
+.pytest_cache/

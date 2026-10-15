@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerPilot — Evidence-Grounded Career Intelligence</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons & Marked Parser -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  
+  <link rel="stylesheet" href="/static/style.css">
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('careerpilot-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">
+            <span>CareerPilot</span>
+            <span class="version-tag">Core v1.4</span>
+          </div>
+          <span class="brand-subtitle">Retrieval-Augmented Career Assessment & Interview Engine</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="engine-badge" id="engine-badge">
+          <span class="pulse-indicator"></span>
+          <span id="system-status-text">Engine Ready</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Vectors:</span>
+          <span class="metric-value" id="chunks-stat">0</span>
+        </div>
+        <button class="theme-toggle-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme" aria-label="Toggle theme">
+          <i data-lucide="moon" id="theme-toggle-icon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+    <!-- Segmented Navigation (Linear Style) -->
+    <nav class="segment-nav" role="tablist">
+      <button class="nav-item active" data-tab="tab-analyzer" role="tab">
+        <i data-lucide="file-text"></i>
+        <span>Analyzer</span>
+      </button>
+      <button class="nav-item" data-tab="tab-knowledge" role="tab">
+        <i data-lucide="database"></i>
+        <span>Knowledge Base</span>
+      </button>
+      <button class="nav-item" data-tab="tab-skillgap" role="tab">
+        <i data-lucide="bar-chart-2"></i>
+        <span>Skill-Gap Audit</span>
+      </button>
+      <button class="nav-item" data-tab="tab-chat" role="tab">
+        <i data-lucide="message-square"></i>
+        <span>Grounding Assistant</span>
+      </button>
+      <button class="nav-item" data-tab="tab-interview" role="tab">
+        <i data-lucide="crosshair"></i>
+        <span>Interview Prep</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: ANALYZER -->
+    <section id="tab-analyzer" class="view-panel active">
+      <div class="view-header">
+        <div>
+          <h2>Document Intake & Ingestion</h2>
+          <p>Extract, normalize, and index resume profiles and job specifications into cosine vector partitions.</p>
+        </div>
+      </div>
+
+      <div class="two-column-grid">
+        <!-- Resume Ingestion -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div class="card-title-group">
+              <i data-lucide="file-user" class="text-secondary"></i>
+              <h3>Candidate Resume</h3>
+            </div>
+            <span class="format-tag">PDF</span>
+          </div>
+          <p class="panel-card-desc">Upload candidate resume. Pages will be chunked, embedded, and tagged as candidate evidence.</p>
+
+          <div class="upload-dropzone" id="resume-drop-zone">
+            <input type="file" id="resume-file-input" accept=".pdf" hidden>
+            <div class="dropzone-body" onclick="document.getElementById('resume-file-input').click()">
+              <div class="upload-symbol">
+                <i data-lucide="upload-cloud"></i>
+              </div>
+              <p class="dropzone-text">Click to browse or drop resume file</p>
+              <span class="dropzone-sub" id="resume-file-name">Accepts standard PDF format up to 25MB</span>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button class="action-btn btn-primary" id="btn-upload-resume">
+              <i data-lucide="plus-circle"></i> Ingest & Index Resume
+            </button>
+          </div>
+
+          <div class="code-preview-pane" id="resume-preview-box" style="display:none;">
+            <div class="preview-header">
+              <span>Parsed Resume Buffer</span>
+              <span class="mono-badge">UTF-8</span>
+            </div>
+            <pre id="resume-preview-text"></pre>
+          </div>
+        </div>
+
+        <!-- Job Description Ingestion -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <div class="card-title-group">
+              <i data-lucide="briefcase" class="text-secondary"></i>
+              <h3>Job Specification</h3>
+            </div>
+            <span class="format-tag">Text / PDF</span>
+          </div>
+          <p class="panel-card-desc">Define target position requirements, responsibilities, and expected technical competencies.</p>
+
+          <div class="field-wrapper">
+            <label for="job-title-input">Role Identifier</label>
+            <input type="text" id="job-title-input" class="text-input" placeholder="e.g. Software Engineer, Full-Stack Developer, DevOps Engineer, Data Scientist" value="">
+          </div>
+
+          <div class="field-wrapper">
+            <label for="job-text-input">Requirements & Description Text</label>
+            <textarea id="job-text-input" class="textarea-input" rows="5" placeholder="Paste role responsibilities, required qualifications, and core stack..."></textarea>
+          </div>
+
+          <div class="divider-text">
+            <span>or upload job description PDF</span>
+          </div>
+
+          <div class="file-picker-row">
+            <input type="file" id="job-file-input" accept=".pdf" class="compact-file-input">
+          </div>
+
+          <div class="button-row">
+            <button class="action-btn btn-primary" id="btn-upload-job">
+              <i data-lucide="check-circle"></i> Ingest & Index Job Spec
+            </button>
+          </div>
+
+          <div class="code-preview-pane" id="job-preview-box" style="display:none;">
+            <div class="preview-header">
+              <span>Indexed Specification Buffer</span>
+              <span class="mono-badge">UTF-8</span>
+            </div>
+            <pre id="job-preview-text"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KNOWLEDGE BASE -->
+    <section id="tab-knowledge" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2>Knowledge Base Registry</h2>
+          <p>Inspect partitioned embeddings, source documents, and metadata spaces loaded into ChromaDB.</p>
+        </div>
+        <div class="header-action-group">
+          <button class="action-btn btn-secondary" id="btn-refresh-knowledge">
+            <i data-lucide="rotate-cw"></i> Refresh
+          </button>
+          <button class="action-btn btn-ghost" id="btn-reindex-all">
+            <i data-lucide="layers"></i> Re-index All Data Files
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card full-width">
+        <div class="table-frame">
+          <table class="data-grid">
+            <thead>
+              <tr>
+                <th>Document Name</th>
+                <th>Partition Type</th>
+                <th>Chunks</th>
+                <th>Similarity Space</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="sources-table-body">
+              <tr>
+                <td colspan="5" class="table-empty">Reading vector store registry...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SKILL GAP AUDIT -->
+    <section id="tab-skillgap" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2>Skill-Gap Assessment Audit</h2>
+          <p>Cross-references candidate evidence against job specifications to identify corroborated competencies and unverified requirements.</p>
+        </div>
+      </div>
+
+      <div class="panel-card full-width">
+        <div class="controls-toolbar">
+          <div class="toolbar-group" style="flex:2;">
+            <label for="skillgap-target-role">Target Role or Competency Benchmark</label>
+            <input type="text" id="skillgap-target-role" class="text-input" placeholder="e.g. Junior Java Developer, Software Engineer, Data Analyst (or leave blank to use uploaded job spec)" value="">
+          </div>
+          <div class="toolbar-action">
+            <button class="action-btn btn-primary" id="btn-generate-skillgap">
+              <i data-lucide="search"></i> Run Competency Audit
+            </button>
+          </div>
+        </div>
+        <div id="skillgap-loading" class="processing-placeholder" style="display:none;">
+          <div class="spinner-wheel"></div>
+          <p class="processing-title">Synthesizing cross-document evidence...</p>
+          <p class="processing-sub">Matching resume passages against requirements via cosine similarity.</p>
+        </div>
+
+        <div id="skillgap-result-container" class="audit-report-container" style="display:none;">
+          <!-- Markdown Report Renders Here -->
+        </div>
+
+        <div id="skillgap-empty" class="state-empty">
+          <i data-lucide="clipboard-list" class="empty-icon"></i>
+          <h4>No audit generated yet</h4>
+          <p>Click "Run Competency Audit" to cross-evaluate candidate evidence against job requirements.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHAT ASSISTANT -->
+    <section id="tab-chat" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2>Domain Career Mentor & Grounded Assistant</h2>
+          <p>1-on-1 career mentor for any domain. Ask doubts about technical concepts, your resume projects, or interview readiness grounded in your documents.</p>
+        </div>
+      </div>
+
+      <div class="chat-console panel-card">
+        <!-- Quick Prompts Bar -->
+        <div class="quick-prompts-bar">
+          <span class="prompt-hint">Preset queries:</span>
+          <button class="prompt-pill">What are my core technical strengths based on my resume?</button>
+          <button class="prompt-pill">How should I explain my primary project to an interviewer?</button>
+          <button class="prompt-pill">What technical interview questions can be asked on my resume?</button>
+          <button class="prompt-pill">Explain the trade-offs of the technologies in my resume</button>
+        </div>
+
+        <!-- Chat Stream -->
+        <div class="chat-stream" id="chat-history">
+          <div class="message-row agent">
+            <div class="message-origin">
+              <span class="avatar-badge">CP</span>
+            </div>
+            <div class="message-content">
+              <div class="message-body">
+                <p>CareerPilot mentor is active. Ask any question regarding your domain, projects listed on your resume, technical concepts, or target role requirements.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Bar -->
+        <div class="chat-input-wrapper">
+          <input type="text" id="chat-user-input" class="chat-input" placeholder="Ask anything about your domain, resume projects, or technical concepts..." autocomplete="off">
+          <button class="action-btn btn-primary btn-icon-only" id="btn-send-chat" title="Submit">
+            <i data-lucide="arrow-up"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INTERVIEW PREPARATION -->
+    <section id="tab-interview" class="view-panel">
+      <div class="view-header">
+        <div>
+          <h2>Interactive Technical Interview Preparation</h2>
+          <p>Generate resume-grounded questions for any domain, write your answers in real time, and receive instant hiring-manager evaluations.</p>
+        </div>
+      </div>
+
+      <div class="panel-card full-width">
+        <div class="controls-toolbar">
+          <div class="toolbar-group">
+            <label for="interview-role">Target Role</label>
+            <input type="text" id="interview-role" class="text-input" placeholder="e.g. Full-Stack Developer, DevOps Engineer, Data Scientist, etc." value="">
+          </div>
+          <div class="toolbar-group">
+            <label for="interview-level">Seniority Level</label>
+            <select id="interview-level" class="select-input">
+              <option value="Fresher" selected>Entry-Level / Fresher</option>
+              <option value="Junior">Junior (1–2 yrs)</option>
+              <option value="Intermediate">Intermediate (2–4 yrs)</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label for="interview-format">Question Format</label>
+            <select id="interview-format" class="select-input">
+              <option value="mixed" selected>Mixed (MCQs + Coding + Scenarios)</option>
+              <option value="mcq">MCQ Only (Interactive Quiz)</option>
+              <option value="coding">Coding Challenges Only</option>
+              <option value="scenario">System Design & Scenarios</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label for="interview-count">Question Count</label>
+            <select id="interview-count" class="select-input">
+              <option value="3">3 Questions</option>
+              <option value="5" selected>5 Questions</option>
+              <option value="8">8 Questions</option>
+            </select>
+          </div>
+          <div class="toolbar-action">
+            <button class="action-btn btn-primary" id="btn-generate-interview">
+              <i data-lucide="play"></i> Generate Practice Questions
+            </button>
+          </div>
+        </div>
+
+        <div id="interview-loading" class="processing-placeholder" style="display:none;">
+          <div class="spinner-wheel"></div>
+          <p class="processing-title">Synthesizing dynamic technical interview questions...</p>
+          <p class="processing-sub">Generating randomized MCQs, coding challenges, and scenario evaluations tailored to your role.</p>
+        </div>
+
+        <div id="interview-result-container" class="audit-report-container" style="display:none;">
+          <!-- Interview Markdown Output -->
+        </div>
+
+        <div id="interview-empty" class="state-empty">
+          <i data-lucide="check-square" class="empty-icon"></i>
+          <h4>No interview guide generated</h4>
+          <p>Select role parameters and click "Generate Interview Guide" to construct technical questions.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span>CareerPilot Evidence Engine</span>
+      <span class="footer-separator">•</span>
+      <span>SentenceTransformers <code>all-MiniLM-L6-v2</code></span>
+      <span class="footer-separator">•</span>
+      <span>ChromaDB Cosine Space</span>
+      <span class="footer-separator">•</span>
+      <span>FastAPI Local Runtime</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
